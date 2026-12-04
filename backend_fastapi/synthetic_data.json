@@ -1,0 +1,55 @@
+{
+  "dataset_notice": "CLEARLY LABELLED SYNTHETIC DEMO DATA. Not real-world banking or cybercrime intelligence.",
+  "records": [
+    {
+      "upi_id": "annapoorna.tiffin@okaxis",
+      "synthetic_category": "LOW_RISK_INDICATORS",
+      "registered_entity_label": "Annapoorna Tiffin Centre (Synthetic Demo Merchant)",
+      "is_verified_demo_merchant": true,
+      "synthetic_report_count": 0,
+      "synthetic_velocity_flag": false,
+      "summary_en": "Matches a normal synthetic small-merchant profile with zero demo fraud reports.",
+      "summary_ta": "சோதனை தரவுத்தளத்தில் எவ்வித மோசடி புகாரும் இல்லாத சாதாரண சிறு வணிகர் சுயவிவரம்."
+    },
+    {
+      "upi_id": "kaveri.medicals@oksbi",
+      "synthetic_category": "LOW_RISK_INDICATORS",
+      "registered_entity_label": "Kaveri Medicals & Pharmacy (Synthetic Demo Merchant)",
+      "is_verified_demo_merchant": true,
+      "synthetic_report_count": 0,
+      "synthetic_velocity_flag": false,
+      "summary_en": "Matches a normal synthetic pharmacy profile with steady historical demo patterns.",
+      "summary_ta": "சோதனை தரவுத்தளத்தில் சீரான பதிவுகளைக் கொண்ட சாதாரண மருந்தக சுயவிவரம்."
+    },
+    {
+      "upi_id": "quick.refund.help@ybl",
+      "synthetic_category": "SUSPICIOUS",
+      "registered_entity_label": "Customer Refund Desk (Synthetic Demo Case)",
+      "is_verified_demo_merchant": false,
+      "synthetic_report_count": 3,
+      "synthetic_velocity_flag": true,
+      "summary_en": "Synthetic dataset shows 3 recent unverified refund-related reports and sudden burst requests.",
+      "summary_ta": "சோதனை தரவுத்தளத்தில் சமீபத்திய 3 பணத்தைத் திரும்பப்பெறும் புகார்கள் பதிவாகியுள்ளன."
+    },
+    {
+      "upi_id": "kyc.verify.urgent99@paytm",
+      "synthetic_category": "HIGH_RISK",
+      "registered_entity_label": "Urgent KYC Update (Synthetic High-Risk Demo)",
+      "is_verified_demo_merchant": false,
+      "synthetic_report_count": 28,
+      "synthetic_velocity_flag": true,
+      "summary_en": "Synthetic fraud registry contains 28 simulated scam reports linked to fake KYC deactivation warnings.",
+      "summary_ta": "போலி KYC எச்சரிக்கை மோசடியுடன் தொடர்புடைய 28 சோதனைப் புகார்கள் இந்த முகவரியில் உள்ளன."
+    },
+    {
+      "upi_id": "lottery.prize.claim@upi",
+      "synthetic_category": "HIGH_RISK",
+      "registered_entity_label": "Prize Claim Desk (Synthetic High-Risk Demo)",
+      "is_verified_demo_merchant": false,
+      "synthetic_report_count": 41,
+      "synthetic_velocity_flag": true,
+      "summary_en": "Synthetic fraud registry contains 41 simulated reports for advance-fee prize & lottery scams.",
+      "summary_ta": "பரிசு மற்றும் லாட்டரி முன்பணம் கோரும் மோசடியில் 41 சோதனைப் புகார்கள் பதிவாகியுள்ளன."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "FINOMAL Shield",
+  "description": "AI-powered UPI fraud-risk detection and prevention companion helping users spot suspicious payment recipients before paying.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

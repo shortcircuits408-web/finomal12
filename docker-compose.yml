@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: finomal_shield
+      POSTGRES_USER: finomal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend_fastapi/migrations/001_initial.sql:/docker-entrypoint-initdb.d/001_initial.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finomal -d finomal_shield"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend_fastapi
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://finomal:${POSTGRES_PASSWORD:-change_me_in_env}@postgres:5432/finomal_shield
+      FINOMAL_DATA_PROVIDER: synthetic_demo
+      FINOMAL_LOG_SALT: ${FINOMAL_LOG_SALT:-change_me_in_env}
+      FINOMAL_RATE_LIMIT_MAX: "60"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
