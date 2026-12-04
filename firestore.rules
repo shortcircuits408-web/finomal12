@@ -1,0 +1,430 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection validation doc (read-only single doc, no list/write)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'shortcircuits408@gmail.com';
+    }
+
+    function hasBankRole(allowedRoles) {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/bankUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/bankUsers/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/bankUsers/$(request.auth.uid)).data.role in allowedRoles;
+    }
+
+    function isBankAdmin() {
+      return isBootstrappedAdmin() || hasBankRole(['admin']);
+    }
+
+    function isBankInvestigatorOrAdmin() {
+      return isBootstrappedAdmin() || hasBankRole(['admin', 'investigator']);
+    }
+
+    function isBankStaff() {
+      return isBootstrappedAdmin() || hasBankRole(['admin', 'investigator', 'analyst']);
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidConsumerProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'consentShareFlaggedTx', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'defaultUpiId', 'consentShareFlaggedTx', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && isOptionalString(data, 'defaultUpiId', 100)
+        && data.consentShareFlaggedTx is bool
+        && data.preferredLanguage is string && data.preferredLanguage.size() >= 2 && data.preferredLanguage.size() <= 10
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConsumerTransaction(data, txId) {
+      return data.keys().hasAll(['txId', 'ownerUid', 'requestId', 'upiId', 'currency', 'source', 'riskScore', 'riskTier', 'category', 'decision', 'sharedWithBank', 'headline', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['txId', 'ownerUid', 'requestId', 'upiId', 'displayName', 'amount', 'currency', 'note', 'source', 'riskScore', 'riskTier', 'category', 'decision', 'sharedWithBank', 'headline', 'reasonsSummary', 'createdAt', 'updatedAt'])
+        && data.txId == txId
+        && isValidId(data.ownerUid)
+        && data.requestId is string && data.requestId.size() >= 4 && data.requestId.size() <= 128
+        && data.upiId is string && data.upiId.size() >= 5 && data.upiId.size() <= 100
+        && isOptionalString(data, 'displayName', 100)
+        && (!('amount' in data) || (data.amount is number && data.amount > 0 && data.amount <= 1000000))
+        && data.currency is string && data.currency.size() == 3
+        && isOptionalString(data, 'note', 140)
+        && data.source in ['qr_camera', 'qr_image', 'qr_demo', 'manual_upi', 'simulation']
+        && data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100
+        && data.riskTier in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']
+        && data.category in ['LOW_RISK_INDICATORS', 'SUSPICIOUS', 'HIGH_RISK', 'UNKNOWN']
+        && data.decision in ['pending', 'cancelled', 'continued_to_upi']
+        && data.sharedWithBank is bool
+        && data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 200
+        && isOptionalString(data, 'reasonsSummary', 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFraudReport(data, reportId) {
+      return data.keys().hasAll(['reportId', 'reporterUid', 'reporterEmail', 'suspectUpiId', 'fraudType', 'description', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['reportId', 'reporterUid', 'reporterEmail', 'suspectUpiId', 'fraudType', 'description', 'amountLost', 'status', 'assignedToUid', 'resolutionSummary', 'createdAt', 'updatedAt'])
+        && data.reportId == reportId
+        && isValidId(data.reporterUid)
+        && data.reporterEmail is string && data.reporterEmail.size() >= 3 && data.reporterEmail.size() <= 160
+        && data.suspectUpiId is string && data.suspectUpiId.size() >= 5 && data.suspectUpiId.size() <= 100
+        && data.fraudType in ['kyc_scam', 'refund_trap', 'lottery_advance', 'marketplace_fraud', 'impersonation', 'other']
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 1000
+        && (!('amountLost' in data) || (data.amountLost is number && data.amountLost >= 0 && data.amountLost <= 10000000))
+        && data.status in ['submitted', 'under_review', 'confirmed_fraud', 'dismissed', 'resolved']
+        && isOptionalString(data, 'assignedToUid', 128)
+        && isOptionalString(data, 'resolutionSummary', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedEvent(data, eventId) {
+      return data.keys().hasAll(['eventId', 'sourceUid', 'channel', 'consentGranted', 'senderAccountRef', 'beneficiaryUpiId', 'amount', 'currency', 'riskScore', 'riskTier', 'category', 'topReason', 'triageStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['eventId', 'sourceUid', 'channel', 'consentGranted', 'senderAccountRef', 'beneficiaryUpiId', 'amount', 'currency', 'riskScore', 'riskTier', 'category', 'ruleScore', 'beneficiaryScore', 'behaviouralScore', 'networkScore', 'topReason', 'triageStatus', 'createdAt', 'updatedAt'])
+        && data.eventId == eventId
+        && isValidId(data.sourceUid)
+        && data.channel in ['consumer_consented', 'bank_simulation']
+        && data.consentGranted is bool
+        && data.senderAccountRef is string && data.senderAccountRef.size() >= 2 && data.senderAccountRef.size() <= 64
+        && data.beneficiaryUpiId is string && data.beneficiaryUpiId.size() >= 5 && data.beneficiaryUpiId.size() <= 100
+        && data.amount is number && data.amount > 0 && data.amount <= 10000000
+        && data.currency is string && data.currency.size() == 3
+        && data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100
+        && data.riskTier in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']
+        && data.category in ['LOW_RISK_INDICATORS', 'SUSPICIOUS', 'HIGH_RISK', 'UNKNOWN']
+        && (!('ruleScore' in data) || (data.ruleScore is number && data.ruleScore >= 0 && data.ruleScore <= 100))
+        && (!('beneficiaryScore' in data) || (data.beneficiaryScore is number && data.beneficiaryScore >= 0 && data.beneficiaryScore <= 100))
+        && (!('behaviouralScore' in data) || (data.behaviouralScore is number && data.behaviouralScore >= 0 && data.behaviouralScore <= 100))
+        && (!('networkScore' in data) || (data.networkScore is number && data.networkScore >= 0 && data.networkScore <= 100))
+        && data.topReason is string && data.topReason.size() >= 1 && data.topReason.size() <= 240
+        && data.triageStatus in ['new', 'monitoring', 'escalated', 'cleared']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBankUser(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'department', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'department', 'active', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['admin', 'investigator', 'analyst']
+        && data.department is string && data.department.size() >= 2 && data.department.size() <= 100
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBeneficiaryIntel(data, beneficiaryKey) {
+      return data.keys().hasAll(['beneficiaryKey', 'upiId', 'label', 'riskTier', 'riskScore', 'reportCount', 'verifiedMerchant', 'summary', 'updatedByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['beneficiaryKey', 'upiId', 'label', 'riskTier', 'riskScore', 'reportCount', 'verifiedMerchant', 'clusterId', 'summary', 'updatedByUid', 'createdAt', 'updatedAt'])
+        && data.beneficiaryKey == beneficiaryKey
+        && data.upiId is string && data.upiId.size() >= 5 && data.upiId.size() <= 100
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && data.riskTier in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']
+        && data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100
+        && data.reportCount is number && data.reportCount >= 0 && data.reportCount <= 100000
+        && data.verifiedMerchant is bool
+        && isOptionalString(data, 'clusterId', 64)
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400
+        && isValidId(data.updatedByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvestigationCase(data, caseId) {
+      return data.keys().hasAll(['caseId', 'title', 'targetUpiId', 'severity', 'status', 'createdByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['caseId', 'title', 'targetUpiId', 'severity', 'status', 'createdByUid', 'assignedToUid', 'assignedToEmail', 'linkedEventId', 'linkedReportId', 'findingsSummary', 'createdAt', 'updatedAt'])
+        && data.caseId == caseId
+        && data.title is string && data.title.size() >= 4 && data.title.size() <= 160
+        && data.targetUpiId is string && data.targetUpiId.size() >= 5 && data.targetUpiId.size() <= 100
+        && data.severity in ['MEDIUM', 'HIGH', 'CRITICAL']
+        && data.status in ['open', 'investigating', 'escalated', 'closed']
+        && isValidId(data.createdByUid)
+        && isOptionalString(data, 'assignedToUid', 128)
+        && isOptionalString(data, 'assignedToEmail', 160)
+        && isOptionalString(data, 'linkedEventId', 128)
+        && isOptionalString(data, 'linkedReportId', 128)
+        && isOptionalString(data, 'findingsSummary', 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvestigationNote(data, noteId, caseId) {
+      return data.keys().hasAll(['noteId', 'caseId', 'authorUid', 'authorEmail', 'content', 'createdAt'])
+        && data.keys().hasOnly(['noteId', 'caseId', 'authorUid', 'authorEmail', 'content', 'createdAt'])
+        && data.noteId == noteId
+        && data.caseId == caseId
+        && isValidId(data.authorUid)
+        && data.authorEmail is string && data.authorEmail.size() >= 3 && data.authorEmail.size() <= 160
+        && data.content is string && data.content.size() >= 2 && data.content.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data, logId) {
+      return data.keys().hasAll(['logId', 'actorUid', 'actorRole', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['logId', 'actorUid', 'actorRole', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && data.logId == logId
+        && isValidId(data.actorUid)
+        && data.actorRole in ['consumer', 'analyst', 'investigator', 'admin']
+        && data.action is string && data.action.size() >= 3 && data.action.size() <= 80
+        && data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 60
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Consumer Profiles (Owner PII isolated; Bank Admin read-only for support)
+    match /consumerProfiles/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isBankAdmin());
+      allow list: if isBankAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidConsumerProfile(incoming(), uid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidConsumerProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultUpiId', 'consentShareFlaggedTx', 'preferredLanguage', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 2. Consumer Transactions (Strictly private to owning consumer)
+    match /consumerTransactions/{txId} {
+      allow get: if isValidId(txId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(txId)
+        && isValidConsumerTransaction(incoming(), txId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(txId)
+        && isValidConsumerTransaction(incoming(), txId)
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().txId == existing().txId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['decision', 'sharedWithBank', 'updatedAt']);
+      allow delete: if isVerifiedUser()
+        && isValidId(txId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    // 3. Fraud Reports (Consumer submits & tracks own; Bank Staff reviews & updates status)
+    match /fraudReports/{reportId} {
+      allow get: if isValidId(reportId) && isSignedIn() && (existing().reporterUid == request.auth.uid || isBankStaff());
+      allow list: if isSignedIn() && (existing().reporterUid == request.auth.uid || isBankStaff());
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidFraudReport(incoming(), reportId)
+        && incoming().reporterUid == request.auth.uid
+        && incoming().status == 'submitted'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidFraudReport(incoming(), reportId)
+        && incoming().reportId == existing().reportId
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().reporterEmail == existing().reporterEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isBankAdmin() ||
+          (isBankInvestigatorOrAdmin() && existing().status != 'resolved' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedToUid', 'resolutionSummary', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    // 4. Shared Monitoring Events (Consent-compliant link from Consumer OR Bank Simulation)
+    match /sharedMonitoringEvents/{eventId} {
+      allow get: if isValidId(eventId) && isSignedIn() && (existing().sourceUid == request.auth.uid || isBankStaff());
+      allow list: if isSignedIn() && (existing().sourceUid == request.auth.uid || isBankStaff());
+      allow create: if isVerifiedUser()
+        && isValidId(eventId)
+        && isValidSharedEvent(incoming(), eventId)
+        && incoming().sourceUid == request.auth.uid
+        && incoming().triageStatus == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().channel == 'consumer_consented' && incoming().consentGranted == true) ||
+          (incoming().channel == 'bank_simulation' && isBankStaff())
+        );
+      allow update: if isVerifiedUser()
+        && isValidId(eventId)
+        && isValidSharedEvent(incoming(), eventId)
+        && incoming().eventId == existing().eventId
+        && incoming().sourceUid == existing().sourceUid
+        && incoming().channel == existing().channel
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isBankAdmin() ||
+          (isBankStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['triageStatus', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    // 5. Bank Users / RBAC Directory (Managed strictly by Admin)
+    match /bankUsers/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isBankStaff());
+      allow list: if isBankStaff();
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidBankUser(incoming(), uid)
+        && isBankAdmin()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidBankUser(incoming(), uid)
+        && isBankAdmin()
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'department', 'displayName', 'active', 'updatedAt']);
+      allow delete: if isValidId(uid) && isBankAdmin();
+    }
+
+    // 6. Shared Beneficiary Intelligence Registry
+    match /beneficiaryIntel/{beneficiaryKey} {
+      allow get: if isValidId(beneficiaryKey) && isSignedIn();
+      allow list: if isSignedIn() && existing().upiId is string;
+      allow create: if isVerifiedUser()
+        && isValidId(beneficiaryKey)
+        && isValidBeneficiaryIntel(incoming(), beneficiaryKey)
+        && isBankStaff()
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(beneficiaryKey)
+        && isValidBeneficiaryIntel(incoming(), beneficiaryKey)
+        && incoming().beneficiaryKey == existing().beneficiaryKey
+        && incoming().upiId == existing().upiId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isBankAdmin() ||
+          (isBankInvestigatorOrAdmin() && incoming().updatedByUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['riskTier', 'riskScore', 'reportCount', 'verifiedMerchant', 'clusterId', 'summary', 'updatedByUid', 'updatedAt']))
+        );
+      allow delete: if isValidId(beneficiaryKey) && isBankAdmin();
+    }
+
+    // 7. Internal Bank Investigation Cases (Strictly Bank Staff Only)
+    match /investigations/{caseId} {
+      allow get: if isValidId(caseId) && isBankStaff();
+      allow list: if isBankStaff();
+      allow create: if isVerifiedUser()
+        && isValidId(caseId)
+        && isValidInvestigationCase(incoming(), caseId)
+        && isBankStaff()
+        && incoming().createdByUid == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(caseId)
+        && isValidInvestigationCase(incoming(), caseId)
+        && incoming().caseId == existing().caseId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isBankAdmin() ||
+          (isBankInvestigatorOrAdmin() && existing().status != 'closed' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'severity', 'assignedToUid', 'assignedToEmail', 'findingsSummary', 'updatedAt']))
+        );
+      allow delete: if isValidId(caseId) && isBankAdmin();
+
+      // Master Gate Subcollection: Investigation Notes
+      match /notes/{noteId} {
+        allow get: if isValidId(caseId) && isValidId(noteId) && isBankStaff()
+          && exists(/databases/$(database)/documents/investigations/$(caseId));
+        allow list: if isValidId(caseId) && isBankStaff()
+          && exists(/databases/$(database)/documents/investigations/$(caseId));
+        allow create: if isVerifiedUser()
+          && isValidId(caseId)
+          && isValidId(noteId)
+          && isValidInvestigationNote(incoming(), noteId, caseId)
+          && isBankInvestigatorOrAdmin()
+          && incoming().authorUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/investigations/$(caseId))
+          && get(/databases/$(database)/documents/investigations/$(caseId)).data.status != 'closed';
+        allow update, delete: if false;
+      }
+    }
+
+    // 8. Immutable Security & Investigation Audit Logs
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isBankInvestigatorOrAdmin();
+      allow list: if isBankInvestigatorOrAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(logId)
+        && isValidAuditLog(incoming(), logId)
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && (
+          incoming().actorRole == 'consumer' ||
+          (incoming().actorRole == 'analyst' && isBankStaff()) ||
+          (incoming().actorRole == 'investigator' && isBankInvestigatorOrAdmin()) ||
+          (incoming().actorRole == 'admin' && isBankAdmin())
+        );
+      allow update, delete: if false;
+    }
+  }
+}

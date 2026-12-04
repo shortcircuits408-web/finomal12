@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "ConsumerProfile": {
+      "title": "ConsumerProfile",
+      "description": "Individual FINOMAL Consumer user profile and authorized data-sharing consent preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "defaultUpiId": { "type": "string", "maxLength": 100 },
+        "consentShareFlaggedTx": { "type": "boolean" },
+        "preferredLanguage": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "consentShareFlaggedTx", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "ConsumerTransaction": {
+      "title": "ConsumerTransaction",
+      "description": "Private consumer-side analyzed transaction safety check stored strictly for the owning user.",
+      "type": "object",
+      "properties": {
+        "txId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestId": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "upiId": { "type": "string", "minLength": 5, "maxLength": 100 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+        "note": { "type": "string", "maxLength": 140 },
+        "source": { "type": "string", "enum": ["qr_camera", "qr_image", "qr_demo", "manual_upi", "simulation"] },
+        "riskScore": { "type": "number" },
+        "riskTier": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "category": { "type": "string", "enum": ["LOW_RISK_INDICATORS", "SUSPICIOUS", "HIGH_RISK", "UNKNOWN"] },
+        "decision": { "type": "string", "enum": ["pending", "cancelled", "continued_to_upi"] },
+        "sharedWithBank": { "type": "boolean" },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "reasonsSummary": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["txId", "ownerUid", "requestId", "upiId", "currency", "source", "riskScore", "riskTier", "category", "decision", "sharedWithBank", "headline", "createdAt", "updatedAt"]
+    },
+    "FraudReport": {
+      "title": "FraudReport",
+      "description": "Consumer-submitted suspicious UPI ID fraud complaint tracked across triage and resolution.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "suspectUpiId": { "type": "string", "minLength": 5, "maxLength": 100 },
+        "fraudType": { "type": "string", "enum": ["kyc_scam", "refund_trap", "lottery_advance", "marketplace_fraud", "impersonation", "other"] },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "amountLost": { "type": "number" },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "confirmed_fraud", "dismissed", "resolved"] },
+        "assignedToUid": { "type": "string", "maxLength": 128 },
+        "resolutionSummary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reporterUid", "reporterEmail", "suspectUpiId", "fraudType", "description", "status", "createdAt", "updatedAt"]
+    },
+    "SharedMonitoringEvent": {
+      "title": "SharedMonitoringEvent",
+      "description": "Consent-authorized or simulated transaction event visible to FINOMAL Bank Intelligence.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channel": { "type": "string", "enum": ["consumer_consented", "bank_simulation"] },
+        "consentGranted": { "type": "boolean" },
+        "senderAccountRef": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "beneficiaryUpiId": { "type": "string", "minLength": 5, "maxLength": 100 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+        "riskScore": { "type": "number" },
+        "riskTier": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "category": { "type": "string", "enum": ["LOW_RISK_INDICATORS", "SUSPICIOUS", "HIGH_RISK", "UNKNOWN"] },
+        "ruleScore": { "type": "number" },
+        "beneficiaryScore": { "type": "number" },
+        "behaviouralScore": { "type": "number" },
+        "networkScore": { "type": "number" },
+        "topReason": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "triageStatus": { "type": "string", "enum": ["new", "monitoring", "escalated", "cleared"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "sourceUid", "channel", "consentGranted", "senderAccountRef", "beneficiaryUpiId", "amount", "currency", "riskScore", "riskTier", "category", "topReason", "triageStatus", "createdAt", "updatedAt"]
+    },
+    "BankUser": {
+      "title": "BankUser",
+      "description": "Bank Intelligence employee role and permission record managed strictly by administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["admin", "investigator", "analyst"] },
+        "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "department", "active", "createdAt", "updatedAt"]
+    },
+    "BeneficiaryIntel": {
+      "title": "BeneficiaryIntel",
+      "description": "Shared beneficiary intelligence record accessible for pre-payment safety checks and bank monitoring.",
+      "type": "object",
+      "properties": {
+        "beneficiaryKey": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "upiId": { "type": "string", "minLength": 5, "maxLength": 100 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "riskTier": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "riskScore": { "type": "number" },
+        "reportCount": { "type": "number" },
+        "verifiedMerchant": { "type": "boolean" },
+        "clusterId": { "type": "string", "maxLength": 64 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["beneficiaryKey", "upiId", "label", "riskTier", "riskScore", "reportCount", "verifiedMerchant", "summary", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "InvestigationCase": {
+      "title": "InvestigationCase",
+      "description": "Internal bank fraud investigation case strictly isolated from consumer users.",
+      "type": "object",
+      "properties": {
+        "caseId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "targetUpiId": { "type": "string", "minLength": 5, "maxLength": 100 },
+        "severity": { "type": "string", "enum": ["MEDIUM", "HIGH", "CRITICAL"] },
+        "status": { "type": "string", "enum": ["open", "investigating", "escalated", "closed"] },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignedToUid": { "type": "string", "maxLength": 128 },
+        "assignedToEmail": { "type": "string", "maxLength": 160 },
+        "linkedEventId": { "type": "string", "maxLength": 128 },
+        "linkedReportId": { "type": "string", "maxLength": 128 },
+        "findingsSummary": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["caseId", "title", "targetUpiId", "severity", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "InvestigationNote": {
+      "title": "InvestigationNote",
+      "description": "Timestamped internal finding note attached to a bank investigation case.",
+      "type": "object",
+      "properties": {
+        "noteId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "caseId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "content": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["noteId", "caseId", "authorUid", "authorEmail", "content", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security and investigation audit trail.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["consumer", "analyst", "investigator", "admin"] },
+        "action": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/consumerProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/ConsumerProfile" },
+      "description": "Private consumer profile and data-sharing consent settings."
+    },
+    "/consumerTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/ConsumerTransaction" },
+      "description": "Consumer-only transaction risk check history."
+    },
+    "/fraudReports/{reportId}": {
+      "schema": { "$ref": "#/entities/FraudReport" },
+      "description": "Consumer fraud complaints readable by reporter and triaged by bank staff."
+    },
+    "/sharedMonitoringEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/SharedMonitoringEvent" },
+      "description": "Consent-compliant consumer events and simulated bank events for Bank Intelligence."
+    },
+    "/bankUsers/{uid}": {
+      "schema": { "$ref": "#/entities/BankUser" },
+      "description": "Bank employee RBAC directory managed strictly by administrators."
+    },
+    "/beneficiaryIntel/{beneficiaryKey}": {
+      "schema": { "$ref": "#/entities/BeneficiaryIntel" },
+      "description": "Shared beneficiary risk registry."
+    },
+    "/investigations/{caseId}": {
+      "schema": { "$ref": "#/entities/InvestigationCase" },
+      "description": "Internal bank investigation cases isolated from consumer users."
+    },
+    "/investigations/{caseId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/InvestigationNote" },
+      "description": "Internal investigator findings subcollection."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only security audit trail."
+    }
+  }
+}

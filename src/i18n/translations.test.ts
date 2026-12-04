@@ -2,16 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALL_INDIAN_LANGUAGES, LANGUAGE_BY_CODE, isSupportedLanguage } from './languages';
 import { FULL_LOCALES } from './translations';
+import { ECOSYSTEM_LOCALES } from './ecosystemLocalization';
 import { getLocalizedRiskReason, getLocalizedRiskVerdict } from './riskLocalization';
 
-test('supports English and all 22 official Eighth Schedule languages of India (23 total)', () => {
-  assert.equal(ALL_INDIAN_LANGUAGES.length, 23);
+test('supports English, all 22 official Eighth Schedule languages, and regional Indian languages (44 total)', () => {
+  assert.equal(ALL_INDIAN_LANGUAGES.length, 44);
   const codes = new Set(ALL_INDIAN_LANGUAGES.map((l) => l.code));
-  assert.equal(codes.size, 23);
+  assert.equal(codes.size, 44);
 
   const expectedCodes = [
     'en', 'hi', 'ta', 'te', 'kn', 'ml', 'bn', 'mr', 'gu', 'pa', 'or', 'as',
     'ur', 'kok', 'mni', 'ne', 'ks', 'sd', 'mai', 'doi', 'brx', 'sat', 'sa',
+    'bho', 'raj', 'hne', 'bgc', 'tcy', 'mag', 'awa', 'mwr', 'lus', 'kha',
+    'grt', 'trp', 'lbj', 'gon', 'bhb', 'kru', 'sip', 'unr', 'hoc', 'kfa', 'nag',
   ];
   for (const code of expectedCodes) {
     assert.equal(isSupportedLanguage(code), true, `Missing language code: ${code}`);
@@ -65,6 +68,41 @@ test('interpolates metadata cleanly into localized risk reasons without leftover
       amount: 4999,
       currency: 'INR',
       category: 'HIGH_RISK',
+      riskScore: 88,
+      riskTier: 'CRITICAL',
+      scoreBreakdown: {
+        ruleScore: 30,
+        beneficiaryScore: 35,
+        behaviouralScore: 13,
+        networkScore: 10,
+        totalScore: 88,
+        mlFeatureVector: {
+          amountNormalized: 0.05,
+          velocity24h: 8,
+          isNewBeneficiary: true,
+          unrecognizedHandle: false,
+          lexicalHitCount: 2,
+          beneficiaryReportCount: 28,
+          graphHopDistance: 1,
+          modelArchitecture: 'finomal-weighted-explainable-v2 (ml-ready)',
+        },
+      },
+      recommendationsEn: ['Cancel payment safely.'],
+      networkSummary: {
+        connectedFlaggedCount: 2,
+        shortestFlaggedHops: 1,
+        potentialMuleChain: true,
+        clusterId: 'cluster_kyc_01',
+        connectedAccounts: [],
+        nodes: [],
+        edges: [],
+      },
+      behaviouralSummary: {
+        velocity24h: 8,
+        isNewBeneficiary: true,
+        amountAnomalyFlag: false,
+        patternSummary: 'High burst activity',
+      },
       isSyntheticDemo: true,
       providerName: 'Demo',
       analyzedAt: new Date().toISOString(),
@@ -103,4 +141,21 @@ test('interpolates metadata cleanly into localized risk reasons without leftover
   );
   assert.ok(reason.title.includes('28'));
   assert.equal(reason.title.includes('{count}'), false);
+});
+
+test('every Indian language has complete global FINOMAL ecosystem localization (Portal, Auth, Consumer, Bank, Workspace)', () => {
+  for (const lang of ALL_INDIAN_LANGUAGES) {
+    const eco = ECOSYSTEM_LOCALES[lang.code];
+    assert.ok(eco, `Missing ecosystem locale pack for ${lang.code}`);
+    assert.ok(eco.feedsLanguagePrefix.trim().length > 0, `Empty feedsLanguagePrefix for ${lang.code}`);
+    assert.ok(eco.portal.title.trim().length > 0, `Empty portal.title for ${lang.code}`);
+    assert.ok(eco.auth.signInBank.trim().length > 0, `Empty auth.signInBank for ${lang.code}`);
+    assert.ok(eco.bankTabs.dashboard.trim().length > 0, `Empty bankTabs.dashboard for ${lang.code}`);
+    assert.ok(eco.consumerTabs.dashboard.trim().length > 0, `Empty consumerTabs.dashboard for ${lang.code}`);
+    assert.ok(eco.bankDashboard.title.trim().length > 0, `Empty bankDashboard.title for ${lang.code}`);
+    assert.ok(eco.consumerCheck.title.trim().length > 0, `Empty consumerCheck.title for ${lang.code}`);
+    assert.ok(eco.workspace.headingLine1.trim().length > 0, `Empty workspace.headingLine1 for ${lang.code}`);
+    assert.ok(eco.workspace.chooseDataset.trim().length > 0, `Empty workspace.chooseDataset for ${lang.code}`);
+    assert.ok(eco.riskTiers.CRITICAL.trim().length > 0, `Empty riskTiers.CRITICAL for ${lang.code}`);
+  }
 });

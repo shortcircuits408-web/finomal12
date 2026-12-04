@@ -9,6 +9,7 @@ export interface LanguageMetadata {
   dir: 'ltr' | 'rtl';
   bcp47: string;
   isPopular?: boolean;
+  isOfficialSchedule?: boolean;
 }
 
 export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
@@ -21,6 +22,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     dir: 'ltr',
     bcp47: 'en-IN',
     isPopular: true,
+    isOfficialSchedule: true,
   },
   {
     code: 'hi',
@@ -31,6 +33,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     dir: 'ltr',
     bcp47: 'hi-IN',
     isPopular: true,
+    isOfficialSchedule: true,
   },
   {
     code: 'ta',
@@ -41,6 +44,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     dir: 'ltr',
     bcp47: 'ta-IN',
     isPopular: true,
+    isOfficialSchedule: true,
   },
   {
     code: 'te',
@@ -51,6 +55,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     dir: 'ltr',
     bcp47: 'te-IN',
     isPopular: true,
+    isOfficialSchedule: true,
   },
   {
     code: 'bn',
@@ -61,6 +66,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     dir: 'ltr',
     bcp47: 'bn-IN',
     isPopular: true,
+    isOfficialSchedule: true,
   },
   {
     code: 'mr',
@@ -71,6 +77,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     dir: 'ltr',
     bcp47: 'mr-IN',
     isPopular: true,
+    isOfficialSchedule: true,
   },
   {
     code: 'gu',
@@ -81,6 +88,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     dir: 'ltr',
     bcp47: 'gu-IN',
     isPopular: true,
+    isOfficialSchedule: true,
   },
   {
     code: 'kn',
@@ -91,6 +99,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     dir: 'ltr',
     bcp47: 'kn-IN',
     isPopular: true,
+    isOfficialSchedule: true,
   },
   {
     code: 'ml',
@@ -101,6 +110,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     dir: 'ltr',
     bcp47: 'ml-IN',
     isPopular: true,
+    isOfficialSchedule: true,
   },
   {
     code: 'pa',
@@ -110,6 +120,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Gurmukhi',
     dir: 'ltr',
     bcp47: 'pa-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'or',
@@ -119,6 +130,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Odia',
     dir: 'ltr',
     bcp47: 'or-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'as',
@@ -128,6 +140,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Assamese',
     dir: 'ltr',
     bcp47: 'as-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'ur',
@@ -137,6 +150,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Perso-Arabic',
     dir: 'rtl',
     bcp47: 'ur-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'kok',
@@ -146,6 +160,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Devanagari',
     dir: 'ltr',
     bcp47: 'kok-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'mni',
@@ -155,6 +170,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Meetei Mayek',
     dir: 'ltr',
     bcp47: 'mni-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'ne',
@@ -164,6 +180,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Devanagari',
     dir: 'ltr',
     bcp47: 'ne-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'ks',
@@ -173,6 +190,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Perso-Arabic',
     dir: 'rtl',
     bcp47: 'ks-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'sd',
@@ -182,6 +200,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Perso-Arabic',
     dir: 'rtl',
     bcp47: 'sd-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'mai',
@@ -191,6 +210,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Devanagari',
     dir: 'ltr',
     bcp47: 'mai-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'doi',
@@ -200,6 +220,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Devanagari',
     dir: 'ltr',
     bcp47: 'doi-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'brx',
@@ -209,6 +230,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Devanagari',
     dir: 'ltr',
     bcp47: 'brx-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'sat',
@@ -218,6 +240,7 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Ol Chiki',
     dir: 'ltr',
     bcp47: 'sat-IN',
+    isOfficialSchedule: true,
   },
   {
     code: 'sa',
@@ -227,6 +250,197 @@ export const ALL_INDIAN_LANGUAGES: LanguageMetadata[] = [
     scriptName: 'Devanagari',
     dir: 'ltr',
     bcp47: 'sa-IN',
+    isOfficialSchedule: true,
+  },
+  // Regional & State Languages Across India
+  {
+    code: 'bho',
+    nativeName: 'भोजपुरी',
+    englishName: 'Bhojpuri',
+    regionHint: 'Eastern UP, Bihar & Jharkhand',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'bho-IN',
+  },
+  {
+    code: 'raj',
+    nativeName: 'राजस्थानी',
+    englishName: 'Rajasthani',
+    regionHint: 'Rajasthan',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'raj-IN',
+  },
+  {
+    code: 'hne',
+    nativeName: 'छत्तीसगढ़ी',
+    englishName: 'Chhattisgarhi',
+    regionHint: 'Chhattisgarh',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'hne-IN',
+  },
+  {
+    code: 'bgc',
+    nativeName: 'हरियाणवी',
+    englishName: 'Haryanvi',
+    regionHint: 'Haryana & Delhi NCR',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'bgc-IN',
+  },
+  {
+    code: 'tcy',
+    nativeName: 'ತುಳು',
+    englishName: 'Tulu',
+    regionHint: 'Coastal Karnataka & Kasaragod',
+    scriptName: 'Kannada',
+    dir: 'ltr',
+    bcp47: 'tcy-IN',
+  },
+  {
+    code: 'mag',
+    nativeName: 'मगही',
+    englishName: 'Magahi',
+    regionHint: 'Southern Bihar & Jharkhand',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'mag-IN',
+  },
+  {
+    code: 'awa',
+    nativeName: 'अवधी',
+    englishName: 'Awadhi',
+    regionHint: 'Central Uttar Pradesh',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'awa-IN',
+  },
+  {
+    code: 'mwr',
+    nativeName: 'मारवाड़ी',
+    englishName: 'Marwari',
+    regionHint: 'Western Rajasthan',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'mwr-IN',
+  },
+  {
+    code: 'lus',
+    nativeName: 'Mizo ṭawng',
+    englishName: 'Mizo',
+    regionHint: 'Mizoram',
+    scriptName: 'Latin',
+    dir: 'ltr',
+    bcp47: 'lus-IN',
+  },
+  {
+    code: 'kha',
+    nativeName: 'Ka Ktien Khasi',
+    englishName: 'Khasi',
+    regionHint: 'Meghalaya',
+    scriptName: 'Latin',
+    dir: 'ltr',
+    bcp47: 'kha-IN',
+  },
+  {
+    code: 'grt',
+    nativeName: 'A·chikku',
+    englishName: 'Garo',
+    regionHint: 'Meghalaya (Garo Hills)',
+    scriptName: 'Latin',
+    dir: 'ltr',
+    bcp47: 'grt-IN',
+  },
+  {
+    code: 'trp',
+    nativeName: 'Kokborok',
+    englishName: 'Kokborok',
+    regionHint: 'Tripura',
+    scriptName: 'Latin',
+    dir: 'ltr',
+    bcp47: 'trp-IN',
+  },
+  {
+    code: 'lbj',
+    nativeName: 'ལ་དྭགས་སྐད',
+    englishName: 'Ladakhi',
+    regionHint: 'Ladakh',
+    scriptName: 'Tibetan',
+    dir: 'ltr',
+    bcp47: 'lbj-IN',
+  },
+  {
+    code: 'gon',
+    nativeName: 'गोंडी',
+    englishName: 'Gondi',
+    regionHint: 'MP, Maharashtra, Chhattisgarh & Telangana',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'gon-IN',
+  },
+  {
+    code: 'bhb',
+    nativeName: 'भीली',
+    englishName: 'Bhili',
+    regionHint: 'Gujarat, MP & Rajasthan',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'bhb-IN',
+  },
+  {
+    code: 'kru',
+    nativeName: 'कुड़ुख़',
+    englishName: 'Kurukh',
+    regionHint: 'Jharkhand, Chhattisgarh & Odisha',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'kru-IN',
+  },
+  {
+    code: 'sip',
+    nativeName: 'འབྲས་ལྗོངས་སྐད',
+    englishName: 'Sikkimese (Bhutia)',
+    regionHint: 'Sikkim',
+    scriptName: 'Tibetan',
+    dir: 'ltr',
+    bcp47: 'sip-IN',
+  },
+  {
+    code: 'unr',
+    nativeName: 'मुंडारी',
+    englishName: 'Mundari',
+    regionHint: 'Jharkhand & Odisha',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'unr-IN',
+  },
+  {
+    code: 'hoc',
+    nativeName: 'हो',
+    englishName: 'Ho',
+    regionHint: 'Jharkhand & Odisha',
+    scriptName: 'Devanagari',
+    dir: 'ltr',
+    bcp47: 'hoc-IN',
+  },
+  {
+    code: 'kfa',
+    nativeName: 'ಕೊಡವ',
+    englishName: 'Kodava',
+    regionHint: 'Kodagu (Karnataka)',
+    scriptName: 'Kannada',
+    dir: 'ltr',
+    bcp47: 'kfa-IN',
+  },
+  {
+    code: 'nag',
+    nativeName: 'Nagamese',
+    englishName: 'Nagamese',
+    regionHint: 'Nagaland',
+    scriptName: 'Latin',
+    dir: 'ltr',
+    bcp47: 'nag-IN',
   },
 ];
 

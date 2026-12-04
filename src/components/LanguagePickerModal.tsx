@@ -10,6 +10,7 @@ interface LanguagePickerModalProps {
   onSelectLanguage: (lang: Language) => void;
   onClose: () => void;
   t: TranslationStrings;
+  titleOverride?: string;
 }
 
 export function LanguagePickerModal({
@@ -18,6 +19,7 @@ export function LanguagePickerModal({
   onSelectLanguage,
   onClose,
   t,
+  titleOverride,
 }: LanguagePickerModalProps) {
   const [query, setQuery] = useState('');
 
@@ -39,6 +41,16 @@ export function LanguagePickerModal({
 
   const popularLanguages = useMemo(
     () => ALL_INDIAN_LANGUAGES.filter((lang) => lang.isPopular),
+    []
+  );
+
+  const officialLanguages = useMemo(
+    () => ALL_INDIAN_LANGUAGES.filter((lang) => lang.isOfficialSchedule),
+    []
+  );
+
+  const regionalLanguages = useMemo(
+    () => ALL_INDIAN_LANGUAGES.filter((lang) => !lang.isOfficialSchedule),
     []
   );
 
@@ -70,7 +82,7 @@ export function LanguagePickerModal({
         data-testid={`lang-option-${lang.code}`}
         onClick={() => handleChoose(lang.code)}
         aria-pressed={active}
-        className={`min-h-[60px] px-3.5 py-2.5 rounded-xl border text-start flex items-center justify-between gap-2 transition-colors ${
+        className={`min-h-[60px] px-3.5 py-2.5 rounded-xl border text-start flex items-center justify-between gap-2 transition-colors cursor-pointer ${
           active
             ? 'border-blue-700 bg-blue-50 dark:bg-blue-950/40 dark:border-blue-500 text-blue-900 dark:text-blue-100'
             : 'border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -106,18 +118,23 @@ export function LanguagePickerModal({
         <div className="flex items-center justify-between gap-4 px-5 md:px-6 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-2.5">
             <Globe className="w-5 h-5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-            <h2
-              id="language-picker-title"
-              className="text-lg font-semibold text-slate-900 dark:text-white"
-            >
-              {t.languagePickerTitle}
-            </h2>
+            <div>
+              <h2
+                id="language-picker-title"
+                className="text-lg font-semibold text-slate-900 dark:text-white"
+              >
+                {titleOverride ?? t.languagePickerTitle}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {ALL_INDIAN_LANGUAGES.length} Indian languages · Feeds, alerts &amp; interface
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.closeBtn}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -155,10 +172,19 @@ export function LanguagePickerModal({
 
               <section aria-label={t.allLanguagesLabel}>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-                  {t.allLanguagesLabel} ({ALL_INDIAN_LANGUAGES.length})
+                  Official Eighth Schedule &amp; English ({officialLanguages.length})
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                  {ALL_INDIAN_LANGUAGES.map(renderLanguageCard)}
+                  {officialLanguages.map(renderLanguageCard)}
+                </div>
+              </section>
+
+              <section aria-label="Regional & State Languages Across India">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                  Regional &amp; State Languages Across India ({regionalLanguages.length})
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {regionalLanguages.map(renderLanguageCard)}
                 </div>
               </section>
             </>

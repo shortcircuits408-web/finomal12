@@ -11,6 +11,29 @@ import {
   MNI_LOCALE,
   SAT_LOCALE,
 } from './locales/kok_mai_doi_brx_mni_sat';
+import {
+  AWA_LOCALE,
+  BGC_LOCALE,
+  BHB_LOCALE,
+  BHO_LOCALE,
+  GON_LOCALE,
+  GRT_LOCALE,
+  HNE_LOCALE,
+  HOC_LOCALE,
+  KFA_LOCALE,
+  KHA_LOCALE,
+  KRU_LOCALE,
+  LBJ_LOCALE,
+  LUS_LOCALE,
+  MAG_LOCALE,
+  MWR_LOCALE,
+  NAG_LOCALE,
+  RAJ_LOCALE,
+  SIP_LOCALE,
+  TCY_LOCALE,
+  TRP_LOCALE,
+  UNR_LOCALE,
+} from './locales/regional_india';
 import { TA_LOCALE } from './locales/ta';
 import { KN_LOCALE, ML_LOCALE, TE_LOCALE } from './locales/te_kn_ml';
 import { KS_LOCALE, SD_LOCALE, UR_LOCALE } from './locales/ur_ks_sd';
@@ -42,6 +65,27 @@ export const FULL_LOCALES: Record<Language, FullLocalePack> = {
   brx: BRX_LOCALE,
   sat: SAT_LOCALE,
   sa: SA_LOCALE,
+  bho: BHO_LOCALE,
+  raj: RAJ_LOCALE,
+  hne: HNE_LOCALE,
+  bgc: BGC_LOCALE,
+  tcy: TCY_LOCALE,
+  mag: MAG_LOCALE,
+  awa: AWA_LOCALE,
+  mwr: MWR_LOCALE,
+  lus: LUS_LOCALE,
+  kha: KHA_LOCALE,
+  grt: GRT_LOCALE,
+  trp: TRP_LOCALE,
+  lbj: LBJ_LOCALE,
+  gon: GON_LOCALE,
+  bhb: BHB_LOCALE,
+  kru: KRU_LOCALE,
+  sip: SIP_LOCALE,
+  unr: UNR_LOCALE,
+  hoc: HOC_LOCALE,
+  kfa: KFA_LOCALE,
+  nag: NAG_LOCALE,
 };
 
 export const TRANSLATIONS: Record<Language, TranslationStrings> = Object.fromEntries(

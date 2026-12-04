@@ -90,3 +90,31 @@ test('blocks sensitive credential leakage in note or displayName', async () => {
     /Sensitive credentials/i
   );
 });
+
+test('produces deterministic 0-100 riskScore equal to sum of 4 breakdown pillars', async () => {
+  const input = {
+    requestId: 'req-det-1',
+    upiId: 'kyc.verify.urgent99@paytm',
+    displayName: 'Urgent KYC Update',
+    amount: 4999,
+    currency: 'INR',
+    source: 'simulation' as const,
+    senderAccountRef: 'acct-victim-demo',
+  };
+  const run1 = await engine.evaluate(input);
+  const run2 = await engine.evaluate({ ...input, requestId: 'req-det-2' });
+
+  assert.equal(run1.riskScore, run2.riskScore);
+  assert.equal(run1.riskTier, run2.riskTier);
+  assert.ok(run1.riskScore >= 65 && run1.riskScore <= 100);
+  assert.ok(run1.riskTier === 'HIGH' || run1.riskTier === 'CRITICAL');
+  const summed =
+    run1.scoreBreakdown.ruleScore +
+    run1.scoreBreakdown.beneficiaryScore +
+    run1.scoreBreakdown.behaviouralScore +
+    run1.scoreBreakdown.networkScore;
+  assert.equal(run1.scoreBreakdown.totalScore, Math.min(100, summed));
+  assert.equal(run1.riskScore, run1.scoreBreakdown.totalScore);
+  assert.ok(run1.recommendationsEn.length >= 2);
+});
+
