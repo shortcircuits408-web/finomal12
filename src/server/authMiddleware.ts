@@ -27,16 +27,23 @@ let firebaseAdminProjectId: string | null = null;
 
 function loadFirebaseProjectId(): string | null {
   if (firebaseAdminProjectId !== null) return firebaseAdminProjectId;
+  const envProjectId =
+    process.env.FIREBASE_PROJECT_ID?.trim() || process.env.GOOGLE_CLOUD_PROJECT?.trim();
   const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-  if (!fs.existsSync(configPath)) return null;
-  try {
-    const raw = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as { projectId?: string };
-    if (raw.projectId && raw.projectId !== 'remixed-project-id') {
-      firebaseAdminProjectId = raw.projectId;
-      return firebaseAdminProjectId;
+  if (fs.existsSync(configPath)) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as { projectId?: string };
+      if (raw.projectId && raw.projectId !== 'remixed-project-id') {
+        firebaseAdminProjectId = raw.projectId;
+        return firebaseAdminProjectId;
+      }
+    } catch {
+      // Fall back to environment variable below
     }
-  } catch {
-    return null;
+  }
+  if (envProjectId) {
+    firebaseAdminProjectId = envProjectId;
+    return firebaseAdminProjectId;
   }
   return null;
 }

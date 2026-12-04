@@ -27,11 +27,17 @@ export function ConsumerAuthScreen({
     try {
       await signInWithGoogle();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Google Sign-In was cancelled or failed. Please try again.'
-      );
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('auth/unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setError(
+          `Domain "${host}" is not authorized in Firebase Auth. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else {
+        setError(
+          msg || 'Google Sign-In was cancelled or failed. Please try again.'
+        );
+      }
     } finally {
       setLoading(false);
     }

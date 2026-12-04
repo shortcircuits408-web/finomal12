@@ -92,6 +92,7 @@ export function createFinomalApp(options: AppOptions = {}) {
 
   const rateBuckets = new Map<string, number[]>();
 
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(express.json({ limit: '32kb' }));
 

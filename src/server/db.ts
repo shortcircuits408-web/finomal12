@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type {
   AuditLogRecord,
@@ -29,6 +31,9 @@ export class FinomalDatabase {
   private readonly logSalt: string;
 
   constructor(dbPath = process.env.FINOMAL_DB_PATH || './finomal_shield.db') {
+    if (dbPath !== ':memory:') {
+      fs.mkdirSync(path.dirname(path.resolve(dbPath)), { recursive: true });
+    }
     this.db = new DatabaseSync(dbPath);
     this.logSalt = process.env.FINOMAL_LOG_SALT || crypto.randomBytes(16).toString('hex');
     this.initSchema();

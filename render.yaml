@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: finomal-shield
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: FINOMAL_LOG_SALT
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
